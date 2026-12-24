@@ -1,0 +1,25 @@
+# Rust build artifacts
+/target/
+**/*.rs.bk
+*.pdb
+
+# Backup & temporary editor files
+*.save
+*.save.*
+*.bak
+*.orig
+*.swp
+*.swo
+*~
+
+# Runtime / debug files
+*.log
+*.sock
+*.pid
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
