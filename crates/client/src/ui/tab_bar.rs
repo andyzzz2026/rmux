@@ -103,9 +103,14 @@ pub fn render_tab_bar(
         let labels: Vec<String> = tabs
             .iter()
             .map(|t| {
+                let display_idx = t.index + 1;
                 let star = if t.active { "*" } else { "" };
                 let zoom = if t.zoomed { "Z" } else { "" };
-                format!(" {}:{}{}{} ", t.index, t.name, star, zoom)
+                if t.name.is_empty() {
+                    format!(" {display_idx}{star}{zoom} ")
+                } else {
+                    format!(" {display_idx}:{}{star}{zoom} ", t.name)
+                }
             })
             .collect();
         let active_pos = tabs.iter().position(|t| t.active).unwrap_or(0);

@@ -125,7 +125,7 @@ fn render_rename_dialog(area: Rect, buf: &mut Buffer, index: usize, input: &str,
     let w = area.width.saturating_sub(4).clamp(24, 46);
     let h = 4.min(area.height.saturating_sub(2));
     let popup = centered_rect(area, w, h);
-    let title = format!(" Rename Window {index} ");
+    let title = format!(" Rename Window {} ", index + 1);
     draw_box(buf, popup, &title, theme);
 
     let inner_x = popup.x + 1;

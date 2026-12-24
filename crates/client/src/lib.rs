@@ -352,11 +352,9 @@ async fn handle_overlay_key(
                 let idx = *index;
                 let name = input.trim().to_string();
                 state.overlay = OverlayState::None;
-                if !name.is_empty() {
-                    let _ = conn
-                        .send(ClientMsg::RenameWindow { index: idx, name })
-                        .await;
-                }
+                let _ = conn
+                    .send(ClientMsg::RenameWindow { index: idx, name })
+                    .await;
             }
             KeyCode::Char(c)
                 if !key.modifiers.intersects(

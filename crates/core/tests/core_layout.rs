@@ -213,6 +213,10 @@ fn session_manager_lifecycle_and_layout_update() {
     let mut mgr = SessionManager::new();
     let (sid, _w1, p1) = mgr.create_session("main").unwrap();
     assert_eq!(
+        mgr.get_session(sid).unwrap().windows[0].name,
+        ""
+    );
+    assert_eq!(
         mgr.create_session("main"),
         Err(CoreError::SessionAlreadyExists("main".into()))
     );
@@ -225,6 +229,11 @@ fn session_manager_lifecycle_and_layout_update() {
     assert_eq!(w2_idx, 1);
 
     // Rename and verify list_sessions summary.
+    mgr.rename_window(sid, 0, "editor").unwrap();
+    assert_eq!(mgr.get_session(sid).unwrap().windows[0].name, "editor");
+    // Clearing name with whitespace resets window name back to empty string.
+    mgr.rename_window(sid, 0, "   ").unwrap();
+    assert_eq!(mgr.get_session(sid).unwrap().windows[0].name, "");
     mgr.rename_window(sid, 0, "editor").unwrap();
     let summaries = mgr.list_sessions(|_| 2);
     assert_eq!(summaries.len(), 1);
@@ -300,6 +309,8 @@ fn session_manager_lifecycle_and_layout_update() {
     // Direct close_window flow.
     let (sid2, _, _) = mgr.create_session("tmp").unwrap();
     mgr.new_window(sid2, None).unwrap();
+    assert_eq!(mgr.get_session(sid2).unwrap().windows[0].name, "");
+    assert_eq!(mgr.get_session(sid2).unwrap().windows[1].name, "");
     assert_eq!(
         mgr.close_window(sid2, 1).unwrap(),
         CloseWindowResult::Closed {

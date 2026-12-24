@@ -240,10 +240,10 @@ fn render_120x35_mockup_matches_layout_scrollbar_and_hit_regions() {
     let bottom_row = row_text(buf, 34);
 
     assert!(top_row.contains("work"));
-    assert!(top_row.contains("0:server*"));
-    assert!(top_row.contains("1:database"));
-    assert!(top_row.contains("2:git"));
-    assert!(top_row.contains("3:docs"));
+    assert!(top_row.contains("1:server*"));
+    assert!(top_row.contains("2:database"));
+    assert!(top_row.contains("3:git"));
+    assert!(top_row.contains("4:docs"));
     assert!(top_row.contains("[+]"));
     assert!(top_row.contains("10:20"));
 
@@ -345,8 +345,8 @@ fn render_80x24_uses_compact_status_bar_and_handles_6_long_tabs() {
     let bottom_row = row_text(buf, 23);
     let toast_row = row_text(buf, 22);
 
-    // Active tab (index 5) remains visible and `[+]` stays inside the bar.
-    assert!(top_row.contains("5:very-long-service-tab-5*"));
+    // Active tab (index 5 -> displayed as 6) remains visible and `[+]` stays inside the bar.
+    assert!(top_row.contains("6:very-long-service-tab-5*"));
     assert!(top_row.contains("[+]"));
 
     // Compact status bar keeps `[C-B]`, `[D]Det`, and `M:ON` intact.
@@ -435,6 +435,64 @@ fn render_command_mode_status_bar_shows_inline_menu() {
     assert!(bottom_row.contains("[Z] Zoom"));
     assert!(bottom_row.contains("[Esc/Enter] Exit"));
     assert!(bottom_row.contains("Mouse: ON"));
+}
+
+#[test]
+fn render_unnamed_tabs_omit_colon_and_use_1_based_index() {
+    let backend = TestBackend::new(80, 24);
+    let mut terminal = Terminal::new(backend).unwrap();
+    let mut state = mock_mockup_state(80, 24);
+    state.tabs = vec![
+        TabSummary {
+            id: WindowId(1),
+            index: 0,
+            name: String::new(),
+            active: true,
+            pane_count: 1,
+            zoomed: false,
+        },
+        TabSummary {
+            id: WindowId(2),
+            index: 1,
+            name: String::new(),
+            active: false,
+            pane_count: 1,
+            zoomed: true,
+        },
+        TabSummary {
+            id: WindowId(3),
+            index: 2,
+            name: "logs".to_string(),
+            active: false,
+            pane_count: 1,
+            zoomed: false,
+        },
+    ];
+    state.overlay = OverlayState::RenameWindow {
+        index: 0,
+        input: String::new(),
+    };
+
+    let theme = Theme::from_resolved(ResolvedThemeMode::TrueColor, ResolvedIconMode::Unicode);
+    let mut cache = LayoutCache::new();
+
+    terminal
+        .draw(|f| render_app(f, &state, &theme, &mut cache))
+        .unwrap();
+
+    let buf = terminal.backend().buffer();
+    let top_row = row_text(buf, 0);
+    assert!(top_row.contains(" 1* "));
+    assert!(!top_row.contains("1:*"));
+    assert!(!top_row.contains("0:1*"));
+    assert!(top_row.contains(" 2Z "));
+    assert!(top_row.contains(" 3:logs "));
+
+    let all_rows: String = (0..24)
+        .map(|y| row_text(buf, y))
+        .collect::<Vec<_>>()
+        .join("\n");
+    assert!(all_rows.contains("Rename Window 1"));
 }
 
 #[tokio::test]

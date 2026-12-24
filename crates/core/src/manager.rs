@@ -145,7 +145,7 @@ impl SessionManager {
         let window_id = self.ids.next_window_id();
         let pane_id = self.ids.next_pane_id();
 
-        let window = WindowModel::new(window_id, "1", pane_id);
+        let window = WindowModel::new(window_id, "", pane_id);
         let session = SessionModel::new(session_id, name, window);
         self.sessions.insert(session_id, session);
         Ok((session_id, window_id, pane_id))
@@ -210,11 +210,10 @@ impl SessionManager {
             .get_mut(&session_id)
             .ok_or(CoreError::SessionNotFound(session_id))?;
 
-        let next_num = session.windows.len() + 1;
         let window_name = match name {
             Some(n) if !n.trim().is_empty() => n,
             Some(_) => return Err(CoreError::EmptyWindowName),
-            None => next_num.to_string(),
+            None => String::new(),
         };
 
         let window_id = self.ids.next_window_id();
@@ -244,10 +243,7 @@ impl SessionManager {
         index: usize,
         name: impl Into<String>,
     ) -> Result<(), CoreError> {
-        let name = name.into();
-        if name.trim().is_empty() {
-            return Err(CoreError::EmptyWindowName);
-        }
+        let name = name.into().trim().to_string();
         let session = self
             .sessions
             .get_mut(&session_id)
